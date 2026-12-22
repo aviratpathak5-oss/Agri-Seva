@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="{{ lang|default('en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treatment Guide - PlantGuard AI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="bg-aura"><div class="aura-blob aura-blob-1"></div></div>
+    <nav class="navbar navbar-expand-lg navbar-glass fixed-top">
+        <div class="container">
+            <a class="navbar-brand-custom" href="/">
+                <div class="brand-icon-wrapper"><i class="fas fa-leaf"></i></div>
+                <span>PlantGuard AI</span>
+            </a>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <div class="lang-toggle-group">
+                    <button class="lang-btn active" id="subEn" onclick="toggleSubLang('en')">EN</button>
+                    <button class="lang-btn" id="subHi" onclick="toggleSubLang('hi')">हिंदी</button>
+                </div>
+                <a href="/" class="btn-outline-emerald py-1 px-3"><i class="fas fa-arrow-left me-1"></i> <span id="backTxt">Back to Dashboard</span></a>
+            </div>
+        </div>
+    </nav>
+    <div class="container" style="padding-top: 130px; padding-bottom: 80px;">
+        <div class="section-card-box p-5 text-center">
+            <h2 class="fw-bold mb-3" id="titleTxt">Plant Treatment Knowledgebase</h2>
+            <p class="text-muted mb-4" id="descTxt">
+                To diagnose a leaf and obtain organic remedies, chemical controls, and step-by-step care in Hindi or English, use the live camera or upload tool on the main dashboard.
+            </p>
+            <a href="/" class="btn-primary-emerald"><i class="fas fa-microscope me-2"></i> <span id="ctaTxt">Go to AI Detector</span></a>
+        </div>
+    </div>
+    <script>
+        function toggleSubLang(l) {
+            localStorage.setItem('pg_lang', l);
+            document.getElementById('subEn').classList.toggle('active', l === 'en');
+            document.getElementById('subHi').classList.toggle('active', l === 'hi');
+            document.getElementById('titleTxt').textContent = l === 'hi' ? 'फसल उपचार ज्ञानकोश' : 'Plant Treatment Knowledgebase';
+            document.getElementById('descTxt').textContent = l === 'hi'
+                ? 'पत्ती के रोग की पहचान करने और हिंदी या अंग्रेजी में जैविक व रासायनिक उपचार पाने के लिए मुख्य डैशबोर्ड पर कैमरा या अपलोड टूल का उपयोग करें।'
+                : 'To diagnose a leaf and obtain organic remedies, chemical controls, and step-by-step care in Hindi or English, use the live camera or upload tool on the main dashboard.';
+            document.getElementById('backTxt').textContent = l === 'hi' ? 'डैशबोर्ड पर जाएँ' : 'Back to Dashboard';
+            document.getElementById('ctaTxt').textContent = l === 'hi' ? 'AI डिटेक्टर पर जाएँ' : 'Go to AI Detector';
+        }
+        toggleSubLang(localStorage.getItem('pg_lang') || '{{ lang|default("en") }}');
+    </script>
+</body>
+</html>

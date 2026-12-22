@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="{{ lang|default('en') }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlantGuard AI - Smart Soil, Crop Health & Krishi Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+    <div class="bg-aura">
+        <div class="aura-blob aura-blob-1"></div>
+        <div class="aura-blob aura-blob-2"></div>
+    </div>
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleMobileSidebar(false)"></div>
+
+    <div class="app-shell">
+        <!-- ================================================================ -->
+        <!-- LEFT SIDEBAR NAVIGATION                                          -->
+        <!-- ================================================================ -->
+        <aside class="app-sidebar" id="appSidebar">
+            <div class="sidebar-header">
+                <a class="navbar-brand-custom text-decoration-none" href="/">
+                    <div class="brand-icon-wrapper sidebar-brand-icon" style="width:42px;height:42px;font-size:1.15rem;">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold text-white lh-1" style="font-size:1.18rem;" data-i18n="brand_name">PlantGuard AI</div>
+                        <span class="sidebar-brand-badge d-inline-block mt-1" data-i18n="brand_badge">Smart Krishi</span>
+                    </div>
+                </a>
+                <button class="btn btn-sm btn-outline-light d-lg-none border-0" onclick="toggleMobileSidebar(false)" aria-label="Close Sidebar">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="sidebar-menu">
+                <div class="sidebar-section-lbl" data-i18n="status_ready">AI & Hardware Ready</div>
+                <button class="sidebar-nav-item active" onclick="switchWorkspaceTab('disease')" id="wsBtn-disease">
+                    <i class="fas fa-camera"></i>
+                    <span data-i18n="tab_disease">Crop Disease (Camera)</span>
+                </button>
+                <button class="sidebar-nav-item" onclick="switchWorkspaceTab('soil')" id="wsBtn-soil">
+                    <i class="fas fa-vial"></i>
+                    <span data-i18n="tab_soil">Soil Hardware Report</span>
+                </button>
+                <button class="sidebar-nav-item" onclick="switchWorkspaceTab('advisor')" id="wsBtn-advisor">
+                    <i class="fas fa-seedling"></i>
+                    <span data-i18n="tab_advisor">Crop & Fertilizer</span>
+                </button>
+                <button class="sidebar-nav-item" onclick="switchWorkspaceTab('market')" id="wsBtn-market">
+                    <i class="fas fa-handshake"></i>
+                    <span data-i18n="tab_market">Farmer–Vendor Connect</span>
+                </button>
+                <button class="sidebar-nav-item" onclick="switchWorkspaceTab('schemes')" id="wsBtn-schemes">
+                    <i class="fas fa-landmark"></i>
+                    <span data-i18n="tab_schemes">Govt Schemes</span>
+                </button>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="sidebar-voice-card">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <span class="status-dot"></span>
+                        <span class="fw-bold small text-white" data-i18n="chat_title">Krishi AI Voice Assistant</span>
+                    </div>
+                    <p class="mb-2" style="font-size:0.74rem;color:rgba(209,250,229,0.8);" data-i18n="chat_subtitle">Speech-to-Speech • Hindi & English</p>
+                    <button class="btn btn-sm sidebar-voice-btn w-100 rounded-pill fw-bold" onclick="openVoiceChatbot(true)">
+                        <i class="fas fa-microphone-lines me-1"></i> <span data-i18n="hero_cta_voice">Speech-to-Speech AI</span>
+                    </button>
+                </div>
+
+                <div class="d-flex justify-content-around pt-3 mt-3 sidebar-links-row small">
+                    <a href="/about" class="text-decoration-none fw-semibold"><i class="fas fa-circle-info me-1"></i>About</a>
+                    <a href="/treatment" class="text-decoration-none fw-semibold"><i class="fas fa-book-medical me-1"></i>Guide</a>
+                    <a href="/contact" class="text-decoration-none fw-semibold"><i class="fas fa-headset me-1"></i>Help</a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ================================================================ -->
+        <!-- MAIN DASHBOARD AREA                                              -->
+        <!-- ================================================================ -->
+        <div class="app-main">
+            <!-- Top Utility Header Bar -->
+            <header class="app-topbar">
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-light border d-lg-none" onclick="toggleMobileSidebar(true)" aria-label="Open Menu">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="system-status-pill py-1 px-3 d-none d-sm-inline-flex">
+                        <span class="status-dot"></span>
+                        <span data-i18n="status_ready">AI & Hardware Ready</span>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <div class="lang-toggle-group" role="group" aria-label="Language Switcher">
+                        <button class="lang-btn active" id="langBtnEn" onclick="setLanguage('en')">EN</button>
+                        <button class="lang-btn" id="langBtnHi" onclick="setLanguage('hi')">हिंदी</button>
+                    </div>
+                    <button class="btn btn-sm btn-success rounded-pill px-3 fw-bold" onclick="openVoiceChatbot(true)">
+                        <i class="fas fa-microphone-lines me-1"></i> <span data-i18n="btn_talk_ai">Voice AI</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Top Live Location Weather Strip -->
+            <section class="weather-top-strip dashboard-weather-bar" id="weatherTopStrip">
+                <div class="weather-strip-inner">
+                    <div class="weather-main-info" id="weatherMainInfo">
+                        <div class="weather-temp-pill">
+                            <i class="fas fa-location-dot"></i>
+                            <span id="weatherLocName" data-i18n="weather_loading">Detecting your location & live weather...</span>
+                        </div>
+                        <div class="weather-temp-pill" id="weatherTempPill" style="display:none;">
+                            <i id="weatherCondIcon" class="fas fa-sun text-warning"></i>
+                            <span id="weatherTempVal">--°C</span>
+                            <span id="weatherCondText" class="fw-normal small"></span>
+                        </div>
+                        <div class="weather-metric-chip" id="weatherHumidityChip" style="display:none;">
+                            <i class="fas fa-droplet text-info"></i>
+                            <span data-i18n="weather_humidity">Humidity</span>: <strong id="weatherHumidityVal">--%</strong>
+                        </div>
+                        <div class="weather-metric-chip" id="weatherWindChip" style="display:none;">
+                            <i class="fas fa-wind"></i>
+                            <span data-i18n="weather_wind">Wind</span>: <strong id="weatherWindVal">-- km/h</strong>
+                        </div>
+                        <div class="weather-metric-chip" id="weatherRainChip" style="display:none;">
+                            <i class="fas fa-cloud-rain"></i>
+                            <span data-i18n="weather_rain">Rain</span>: <strong id="weatherRainVal">--%</strong>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                        <div class="weather-forecast-mini" id="weatherForecastMini"></div>
+                        <div class="weather-controls">
+                            <input type="text" id="weatherCityInput" class="weather-city-input" data-i18n-ph="weather_search_ph" placeholder="Enter city/village..." onkeydown="if(event.key==='Enter') searchWeatherByCity()">
+                            <button class="weather-btn" onclick="searchWeatherByCity()" data-i18n="weather_search_btn">Update</button>
+                            <button class="weather-btn" onclick="detectGpsWeather()" title="GPS">
+                                <i class="fas fa-crosshairs"></i> <span data-i18n="weather_gps">Use My GPS</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="weather-advisory-line" id="weatherAdvisoryLine" style="display:none;">
+                    <i class="fas fa-circle-check"></i>
+                    <span id="weatherAdvisoryText"></span>
+                </div>
+            </section>
+
+            <!-- Main Dashboard Content -->
+            <main class="dashboard-content" id="workspace">
+                <!-- ============================================================ -->
+                <!-- LIVE ESP32 SMART GARDEN FIREBASE MONITOR & CONTROLS          -->
+                <!-- ============================================================ -->
+                <section class="section-card-box mb-4" id="smartGardenStrip">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 pb-3 mb-3 border-bottom">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <div class="telemetry-icon-box emerald" style="width:40px;height:40px;font-size:1rem;">
+                                <i class="fas fa-microchip"></i>
+                            </div>
+                            <div>
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <h5 class="fw-bold text-dark mb-0" data-i18n="sg_title">ESP32 Smart Garden (Firebase Live)</h5>
+                                    <span class="badge rounded-pill px-2 py-1 bg-secondary text-white" id="sgDeviceBadge">
+                                        <i class="fas fa-circle me-1" style="font-size:0.55rem;"></i><span id="sgDeviceStatus">Connecting...</span>
+                                    </span>
+                                </div>
+                                <small class="text-muted" id="sgDeviceIp">Firebase RTDB: /smart_agri_container</small>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <button class="btn btn-sm rounded-pill px-3 py-2 fw-bold btn-outline-success" id="sgLed1Btn" onclick="toggleSmartGardenLed('led1')">
+                                <i class="fas fa-lightbulb me-1"></i> <span data-i18n="sg_led1">LED 1</span>: <span id="sgLed1State">--</span>
+                            </button>
+                            <button class="btn btn-sm rounded-pill px-3 py-2 fw-bold btn-outline-success" id="sgLed2Btn" onclick="toggleSmartGardenLed('led2')">
+                                <i class="fas fa-lightbulb me-1"></i> <span data-i18n="sg_led2">LED 2</span>: <span id="sgLed2State">--</span>
+                            </button>
+                            <button class="btn btn-sm btn-light border rounded-pill px-3 py-2 fw-semibold" onclick="fetchSmartGarden(true)" title="Refresh Firebase">
+                                <i class="fas fa-rotate me-1"></i><span class="d-none d-sm-inline" data-i18n="sg_refresh">Sync</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-xl-3 col-lg-3 col-md-4 col-6">
+                            <div class="soil-metric-card">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small fw-bold text-muted"><i class="fas fa-atom text-emerald me-1"></i><span data-i18n="sg_nitrogen">Nitrogen (N)</span></span>
+                                    <span class="soil-status-pill bg-success-subtle text-success" id="sgNBadge">NPK</span>
+                                </div>
+                                <div class="fs-4 fw-bold text-dark" id="sgNVal">-- <span class="fs-6 fw-normal text-muted">mg/kg</span></div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-lg-3 col-md-4 col-6">
+                            <div class="soil-metric-card">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small fw-bold text-muted"><i class="fas fa-flask text-primary me-1"></i><span data-i18n="sg_phosphorus">Phosphorus (P)</span></span>
+                                    <span class="soil-status-pill bg-primary-subtle text-primary" id="sgPBadge">NPK</span>
+                                </div>
+                                <div class="fs-4 fw-bold text-dark" id="sgPVal">-- <span class="fs-6 fw-normal text-muted">mg/kg</span></div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-lg-3 col-md-4 col-6">
+                            <div class="soil-metric-card">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small fw-bold text-muted"><i class="fas fa-gem text-warning me-1"></i><span data-i18n="sg_potassium">Potassium (K)</span></span>
+                                    <span class="soil-status-pill bg-warning-subtle text-dark" id="sgKBadge">NPK</span>
+                                </div>
+                                <div class="fs-4 fw-bold text-dark" id="sgKVal">-- <span class="fs-6 fw-normal text-muted">mg/kg</span></div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-lg-3 col-md-4 col-6">
+                            <div class="soil-metric-card">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small fw-bold text-muted"><i class="fas fa-temperature-half text-danger me-1"></i><span data-i18n="sg_temp">Temperature</span></span>
+                                    <span class="soil-status-pill bg-light text-muted border">DHT11</span>
+                                </div>
+                                <div class="fs-4 fw-bold text-dark" id="sgTempVal">-- <span class="fs-6 fw-normal text-muted">°C</span></div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-lg-3 col-md-4 col-6">
+                            <div class="soil-metric-card">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small fw-bold text-muted"><i class="fas fa-cloud-rain text-info me-1"></i><span data-i18n="sg_hum">Humidity</span></span>
+                                    <span class="soil-status-pill bg-light text-muted border">DHT11</span>
+                                </div>
+                                <div class="fs-4 fw-bold text-dark" id="sgHumVal">-- <span class="fs-6 fw-normal text-muted">%</span></div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-lg-3 col-md-4 col-6">
+                            <div class="soil-metric-card">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small fw-bold text-muted"><i class="fas fa-droplet text-primary me-1"></i><span data-i18n="sg_soil1">Soil Sensor 1</span></span>
+                                    <span class="soil-status-pill bg-secondary-subtle text-dark" id="sgSoil1Badge">--</span>
+                                </div>
+                                <div class="fs-4 fw-bold text-dark" id="sgSoil1Val">--</div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-lg-3 col-md-4 col-6">
+                            <div class="soil-metric-card">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small fw-bold text-muted"><i class="fas fa-droplet text-info me-1"></i><span data-i18n="sg_soil2">Soil Sensor 2</span></span>
+                                    <span class="soil-status-pill bg-secondary-subtle text-dark" id="sgSoil2Badge">--</span>
+                                </div>
+                                <div class="fs-4 fw-bold text-dark" id="sgSoil2Val">--</div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-lg-3 col-md-4 col-6">
+                            <div class="soil-metric-card">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small fw-bold text-muted"><i class="fas fa-wind text-warning me-1"></i><span data-i18n="sg_gas">Gas (MQ2)</span></span>
+                                    <span class="soil-status-pill bg-secondary-subtle text-dark" id="sgGasBadge">--</span>
+                                </div>
+                                <div class="fs-4 fw-bold text-dark" id="sgGasVal">-- <span class="fs-6 fw-normal text-muted">ADC</span></div>
+                            </div>
+                        </div>
+
+                        <div class="col-xl-3 col-lg-3 col-md-4 col-6">
+                            <div class="soil-metric-card">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small fw-bold text-muted"><i class="fas fa-water text-info me-1"></i><span data-i18n="sg_tds">TDS</span></span>
+                                    <span class="soil-status-pill bg-light text-muted border">PPM</span>
+                                </div>
+                                <div class="fs-4 fw-bold text-dark" id="sgTdsVal">-- <span class="fs-6 fw-normal text-muted">ppm</span></div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-lg-3 col-md-4 col-6">
+                            <div class="soil-metric-card">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small fw-bold text-muted"><i class="fas fa-faucet-drip text-primary me-1"></i><span data-i18n="sg_pump">Water Pump</span></span>
+                                    <span class="soil-status-pill bg-secondary-subtle text-dark" id="sgPumpBadge">--</span>
+                                </div>
+                                <div class="fs-5 fw-bold text-dark" id="sgPumpVal">--</div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-lg-3 col-md-4 col-6">
+                            <div class="soil-metric-card">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small fw-bold text-muted"><i class="fas fa-fan text-emerald me-1"></i><span data-i18n="sg_fan">Exhaust Fan</span></span>
+                                    <span class="soil-status-pill bg-secondary-subtle text-dark" id="sgFanBadge">--</span>
+                                </div>
+                                <div class="fs-5 fw-bold text-dark" id="sgFanVal">--</div>
+                            </div>
+                        </div>
+                        <div class="col-xl-3 col-lg-3 col-md-4 col-6">
+                            <div class="soil-metric-card">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="small fw-bold text-muted"><i class="fas fa-bell text-rose me-1"></i><span data-i18n="sg_alerts">System Alert</span></span>
+                                    <span class="soil-status-pill bg-light text-muted border">LIVE</span>
+                                </div>
+                                <div class="small fw-bold text-dark" id="sgAlertVal">--</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ============================================================ -->
+                <!-- TAB 1: CROP DISEASE DETECTION (CAMERA & UPLOAD)              -->
+                <!-- ============================================================ -->
+                <section id="wsTab-disease" class="ws-tab-panel">
+                    <div class="section-card-box">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+                            <h4 class="fw-bold text-dark mb-0"><i class="fas fa-camera text-emerald me-2"></i><span data-i18n="tab_disease">Crop Disease (Camera)</span></h4>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <button class="btn btn-sm btn-success rounded-pill px-3 fw-bold method-nav-sub active" onclick="switchMethod('upload')" id="uploadMethod">
+                                    <i class="fas fa-cloud-upload-alt me-1"></i> <span data-i18n="subtab_upload">Upload Leaf Photo</span>
+                                </button>
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold method-nav-sub" onclick="switchMethod('browsercam')" id="browserCamMethod">
+                                    <i class="fas fa-camera me-1"></i> <span data-i18n="subtab_browser_cam">Device Camera (Live)</span>
+                                </button>
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold method-nav-sub" onclick="switchMethod('webcam')" id="webcamMethod">
+                                    <i class="fas fa-video me-1"></i> <span data-i18n="subtab_pi_cam">Pi / USB Camera</span>
+                                </button>
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold method-nav-sub" onclick="switchMethod('history')" id="historyMethod">
+                                    <i class="fas fa-clock-rotate-left me-1"></i> <span data-i18n="subtab_history">Scan History</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Total Scan Status Display -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4 col-sm-6">
+                                <div class="d-flex align-items-center gap-3 p-3 rounded-4 bg-light border h-100">
+                                    <div class="telemetry-icon-box indigo" style="width:42px;height:42px;font-size:1.05rem;">
+                                        <i class="fas fa-flask-vial"></i>
+                                    </div>
+                                    <div>
+                                        <div class="small text-muted fw-bold text-uppercase" style="font-size:0.72rem;" data-i18n="tele_scans_lbl">Total Leaf Scans</div>
+                                        <div class="fs-5 fw-bold text-dark" id="statTotalAnalysis">--</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 col-sm-6">
+                                <div class="d-flex align-items-center gap-3 p-3 rounded-4 bg-light border h-100" style="cursor:pointer;" onclick="switchMethod('history')">
+                                    <div class="telemetry-icon-box emerald" style="width:42px;height:42px;font-size:1.05rem;">
+                                        <i class="fas fa-clock-rotate-left"></i>
+                                    </div>
+                                    <div>
+                                        <div class="small text-muted fw-bold text-uppercase" style="font-size:0.72rem;" data-i18n="subtab_history">Scan History</div>
+                                        <div class="fs-5 fw-bold text-dark" id="statHistoryCount">--</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 col-sm-12">
+                                <div class="d-flex align-items-center gap-3 p-3 rounded-4 bg-light border h-100">
+                                    <div class="telemetry-icon-box rose" style="width:42px;height:42px;font-size:1.05rem;">
+                                        <i class="fas fa-notes-medical"></i>
+                                    </div>
+                                    <div class="min-w-0">
+                                        <div class="small text-muted fw-bold text-uppercase" style="font-size:0.72rem;" data-i18n="tele_history_lbl">Latest Detection</div>
+                                        <div class="fw-bold text-dark text-truncate" id="statLatestDisease">--</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Upload Panel -->
+                        <div id="uploadContent" class="method-content">
+                            <div class="drop-zone" id="dropArea" onclick="document.getElementById('fileInput').click()">
+                                <div class="upload-icon-container"><i class="fas fa-cloud-arrow-up"></i></div>
+                                <h4 class="fw-bold mb-2 text-dark" data-i18n="drop_title">Drag & Drop Leaf Image Here</h4>
+                                <p class="text-muted mb-4" data-i18n="drop_sub">Supports PNG, JPG, JPEG up to 8MB (Cotton & Tomato diseases)</p>
+                                <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleFileSelect(this.files)">
+                                <button class="btn-primary-emerald" type="button">
+                                    <i class="fas fa-folder-open"></i> <span data-i18n="btn_select_file">Select Leaf Image</span>
+                                </button>
+                            </div>
+                            <div id="imagePreview" style="display: none;" class="preview-container">
+                                <img id="previewImg" class="preview-img-styled mb-4" alt="Leaf Preview">
+                                <div class="d-flex justify-content-center gap-3 flex-wrap">
+                                    <button class="btn-primary-emerald" onclick="analyzeImage()">
+                                        <i class="fas fa-brain"></i> <span data-i18n="btn_analyze_leaf">Analyze Plant Health</span>
+                                    </button>
+                                    <button class="btn-outline-emerald" onclick="resetUpload()">
+                                        <i class="fas fa-rotate-left"></i> <span data-i18n="btn_choose_other">Choose Another Image</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Browser WebRTC Live Camera Panel -->
+                        <div id="browserCamContent" class="method-content text-center" style="display: none;">
+                            <h5 class="fw-bold text-dark mb-1"><i class="fas fa-camera text-emerald me-2"></i><span data-i18n="browser_cam_title">Device / Mobile Live Camera</span></h5>
+                            <p class="text-muted small mb-3" data-i18n="browser_cam_sub">Works directly on your phone, tablet, or laptop camera</p>
+                            <div class="camera-viewfinder mb-3" style="min-height: 300px; display:flex; align-items:center; justify-content:center;">
+                                <video id="browserVideo" autoplay playsinline muted style="width:100%; max-height:440px; object-fit:contain;"></video>
+                                <canvas id="browserCanvas" style="display:none;"></canvas>
+                                <div class="viewfinder-frame"></div>
+                            </div>
+                            <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                <button class="btn-primary-emerald py-2 px-4" onclick="startBrowserCamera()">
+                                    <i class="fas fa-play"></i> <span data-i18n="btn_start_cam">Start Camera</span>
+                                </button>
+                                <button class="btn-primary-emerald py-2 px-4" onclick="captureBrowserCamera()" id="captureBrowserBtn" disabled>
+                                    <i class="fas fa-camera"></i> <span data-i18n="btn_capture_analyze">Capture & Diagnose</span>
+                                </button>
+                                <button class="btn-outline-emerald py-2 px-3" onclick="switchBrowserFacingMode()">
+                                    <i class="fas fa-repeat"></i> <span data-i18n="btn_switch_cam">Switch Camera</span>
+                                </button>
+                                <button class="btn-outline-emerald py-2 px-3" onclick="stopBrowserCamera()">
+                                    <i class="fas fa-stop"></i> <span data-i18n="btn_stop_cam">Stop</span>
+                                </button>
+                            </div>
+                            <p class="text-muted small mt-3 mb-0" data-i18n="cam_hint">Hold the plant leaf steady inside the frame and click Capture & Diagnose.</p>
+                        </div>
+
+                        <!-- Server / Pi Camera Panel -->
+                        <div id="webcamContent" class="method-content" style="display: none;">
+                            <h5 class="mb-3 fw-bold text-center text-dark">
+                                <i class="fas fa-video text-emerald me-2"></i><span data-i18n="pi_cam_title">Raspberry Pi / Server USB Camera</span>
+                                <small class="text-muted d-block mt-1" style="font-size:0.8rem;" data-i18n="pi_cam_sub">Hardware camera feed connected to server</small>
+                            </h5>
+                            <div class="camera-viewfinder">
+                                <img id="cameraFeed" src="" class="camera-feed-img" alt="Camera Stream">
+                                <div class="viewfinder-frame"></div>
+                                <div class="camera-control-bar">
+                                    <button class="cam-round-btn" onclick="refreshWebcam()" title="Refresh Feed">
+                                        <i class="fas fa-arrows-rotate"></i>
+                                    </button>
+                                    <button class="cam-round-btn capture-action" onclick="captureWebcam()" title="Capture Frame">
+                                        <i class="fas fa-camera"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- History Panel -->
+                        <div id="historyContent" class="method-content" style="display: none;">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold mb-0 text-dark"><i class="fas fa-clock-rotate-left text-emerald me-2"></i><span data-i18n="history_title">Recent Leaf Scan History</span></h5>
+                                <button class="btn-outline-emerald text-danger border-danger py-1 px-3" onclick="clearHistory()">
+                                    <i class="fas fa-trash-can me-1"></i> <span data-i18n="btn_clear_history">Clear History</span>
+                                </button>
+                            </div>
+                            <div id="historyList">
+                                <p class="text-center text-muted py-4" data-i18n="history_empty">No recent leaf analysis recorded yet.</p>
+                            </div>
+                        </div>
+
+                        <div class="loader-wrapper" id="loadingSpinner" style="display: none;">
+                            <div class="leaf-spinner">
+                                <i class="fas fa-leaf"></i><i class="fas fa-leaf"></i><i class="fas fa-leaf"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark">Analyzing Leaf Neural Patterns...</h5>
+                        </div>
+
+                        <div id="resultContainer" style="display: none;"></div>
+                    </div>
+                </section>
+
+                <!-- ============================================================ -->
+                <!-- TAB 2: SOIL ANALYSIS & HARDWARE REPORT                       -->
+                <!-- ============================================================ -->
+                <section id="wsTab-soil" class="ws-tab-panel" style="display:none;">
+                    <div class="section-card-box">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+                            <div>
+                                <h3 class="fw-bold text-dark mb-1"><i class="fas fa-vial text-emerald me-2"></i><span data-i18n="soil_title">Hardware Soil Analysis & Health Report</span></h3>
+                                <p class="text-muted mb-0" data-i18n="soil_sub">Real-time soil parameters synced from ESP32 Hardware Sensor (Firebase RTDB)</p>
+                            </div>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <button class="btn btn-sm btn-success rounded-pill px-3 fw-bold" onclick="loadSoilReport('live')">
+                                    <i class="fas fa-microchip me-1"></i> <span data-i18n="btn_live_hw">Live Hardware Probe</span>
+                                </button>
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold" onclick="loadSoilReport('last_valid')">
+                                    <i class="fas fa-database me-1"></i> <span data-i18n="btn_last_valid">Last Valid Soil Reading</span>
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 fw-bold" onclick="toggleCustomSoilForm()">
+                                    <i class="fas fa-sliders me-1"></i> <span data-i18n="btn_manual_test">Custom / Manual Test</span>
+                                </button>
+                                <button class="btn btn-sm btn-outline-dark rounded-pill px-3 fw-bold" onclick="window.print()">
+                                    <i class="fas fa-print me-1"></i> <span data-i18n="btn_print_soil">Print Soil Card</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="probeIdleAlert" class="alert alert-warning d-flex align-items-center justify-content-between flex-wrap gap-2" style="display:none !important;">
+                            <div><i class="fas fa-triangle-exclamation me-2"></i><span data-i18n="probe_idle_warn">Hardware probe is currently out of soil (reading 0). Showing option to load last in-soil reading or test manually.</span></div>
+                            <button class="btn btn-sm btn-warning fw-bold" onclick="loadSoilReport('last_valid')" data-i18n="btn_last_valid">Last Valid Soil Reading</button>
+                        </div>
+
+                        <!-- Optional Manual Override Form -->
+                        <div id="customSoilFormBox" class="p-3 mb-4 rounded-4 bg-light border" style="display:none;">
+                            <div class="row g-3">
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label small fw-bold">NPK Input Unit</label>
+                                    <select class="form-select form-select-sm" id="customNutrientUnit">
+                                        <option value="ppm">ppm (Hardware Sensor)</option>
+                                        <option value="kg_ha">kg/Ha (Agri College Table)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label small fw-bold">Nitrogen (N)</label>
+                                    <input type="number" class="form-control form-control-sm" id="customN" value="155">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label small fw-bold">Phosphorus (P)</label>
+                                    <input type="number" class="form-control form-control-sm" id="customP" value="58">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label small fw-bold">Potassium (K)</label>
+                                    <input type="number" class="form-control form-control-sm" id="customK" value="145">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label small fw-bold">Soil pH</label>
+                                    <input type="number" step="0.1" class="form-control form-control-sm" id="customPh" value="6.6">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label small fw-bold">Moisture (%)</label>
+                                    <input type="number" class="form-control form-control-sm" id="customMoisture" value="62">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label small fw-bold">EC (dS/m)</label>
+                                    <input type="number" step="0.1" class="form-control form-control-sm" id="customEc" value="0.9">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label small fw-bold">Temp (°C)</label>
+                                    <input type="number" step="0.5" class="form-control form-control-sm" id="customTemp" value="26.5">
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <label class="form-label small fw-bold">Soil Type</label>
+                                    <select class="form-select form-select-sm" id="customSoilType">
+                                        {% for sid, st in soil_types.items() %}
+                                        <option value="{{ sid }}">{{ st.en }} / {{ st.hi }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mt-3 text-end">
+                                <button class="btn btn-sm btn-success rounded-pill px-4 fw-bold" onclick="applyCustomSoil()">
+                                    <i class="fas fa-check me-1"></i> <span data-i18n="btn_apply_custom">Analyze These Soil Values</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="soilReportBody"></div>
+                    </div>
+                </section>
+
+                <!-- ============================================================ -->
+                <!-- TAB 3: CROP & FERTILIZER RECOMMENDATION                      -->
+                <!-- ============================================================ -->
+                <section id="wsTab-advisor" class="ws-tab-panel" style="display:none;">
+                    <div class="section-card-box">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                            <div>
+                                <h3 class="fw-bold text-dark mb-1"><i class="fas fa-seedling text-emerald me-2"></i><span data-i18n="advisor_title">Crop & Fertilizer Recommendations</span></h3>
+                                <p class="text-muted mb-0" data-i18n="advisor_sub">Calculated directly from your active soil report & weather conditions</p>
+                            </div>
+                            <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold" onclick="loadSoilReport(currentSoilMode)">
+                                <i class="fas fa-rotate me-1"></i> <span data-i18n="btn_sync_soil">Sync Active Soil</span>
+                            </button>
+                        </div>
+
+                        <h5 class="fw-bold text-dark mb-3"><i class="fas fa-wheat-awn text-emerald me-2"></i><span data-i18n="crop_rec_heading">Crops Supported by Your Soil</span></h5>
+                        <div class="row g-3 mb-5" id="cropRecommendationsGrid"></div>
+
+                        <hr class="my-4">
+
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+                            <h5 class="fw-bold text-dark mb-0"><i class="fas fa-flask text-emerald me-2"></i><span data-i18n="fert_rec_heading">Precision Fertilizer Dosage Plan</span></h5>
+                            <div class="d-flex align-items-center gap-2">
+                                <label class="small fw-bold text-muted" for="targetCropSelect" data-i18n="select_target_crop">Select Target Crop for Fertilizer Plan:</label>
+                                <select id="targetCropSelect" class="form-select form-select-sm w-auto" onchange="updateFertilizerForCrop(this.value)">
+                                    {% for c in crops %}
+                                    <option value="{{ c.id }}">{{ c.name_en }} ({{ c.name_hi }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div id="fertilizerPlanBody"></div>
+                    </div>
+                </section>
+
+                <!-- ============================================================ -->
+                <!-- TAB 4: FARMER–VENDOR CONNECT MARKETPLACE                     -->
+                <!-- ============================================================ -->
+                <section id="wsTab-market" class="ws-tab-panel" style="display:none;">
+                    <div class="section-card-box">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+                            <div>
+                                <h3 class="fw-bold text-dark mb-1"><i class="fas fa-handshake text-emerald me-2"></i><span data-i18n="market_title">Farmer–Vendor Direct Connect (Krishi Bazaar)</span></h3>
+                                <p class="text-muted mb-0" data-i18n="market_sub">Farmers can list available crops & Vendors can post crop requirements directly</p>
+                            </div>
+                            <button class="btn-primary-emerald py-2 px-4" data-bs-toggle="modal" data-bs-target="#postMarketModal">
+                                <span data-i18n="btn_post_listing">+ Post Crop / Requirement</span>
+                            </button>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+                            <div class="d-flex gap-2 flex-wrap">
+                                <button class="btn btn-sm btn-success rounded-pill px-3 fw-bold mkt-filter active" onclick="filterMarketplace('all', this)" data-i18n="filter_all">All Listings</button>
+                                <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold mkt-filter" onclick="filterMarketplace('farmer', this)" data-i18n="filter_farmers">Farmers (Selling Crops)</button>
+                                <button class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-bold mkt-filter" onclick="filterMarketplace('vendor', this)" data-i18n="filter_vendors">Vendors (Buying Requirements)</button>
+                            </div>
+                            <input type="text" id="marketSearchInput" class="form-control form-control-sm w-auto" style="min-width:240px;" data-i18n-ph="search_market_ph" placeholder="Search crop, city, or buyer..." oninput="loadMarketplace()">
+                        </div>
+
+                        <div class="row g-3" id="marketplaceGrid"></div>
+                    </div>
+                </section>
+
+                <!-- ============================================================ -->
+                <!-- TAB 5: GOVERNMENT SCHEMES FOR FARMERS                        -->
+                <!-- ============================================================ -->
+                <section id="wsTab-schemes" class="ws-tab-panel" style="display:none;">
+                    <div class="section-card-box">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+                            <div>
+                                <h3 class="fw-bold text-dark mb-1"><i class="fas fa-landmark text-emerald me-2"></i><span data-i18n="schemes_title">Government Schemes for Farmers</span></h3>
+                                <p class="text-muted mb-0" data-i18n="schemes_sub">Understand subsidies, crop insurance, loans & support in simple, easy language</p>
+                            </div>
+                            <input type="text" id="schemeSearchInput" class="form-control form-control-sm" style="max-width:300px;" data-i18n-ph="search_schemes_ph" placeholder="Search scheme (PM-KISAN, Insurance, Solar, Loan...)" oninput="loadSchemes()">
+                        </div>
+
+                        <div class="d-flex gap-2 flex-wrap mb-4" id="schemeCategoryBar">
+                            <button class="btn btn-sm btn-success rounded-pill px-3 fw-bold scheme-cat active" onclick="filterSchemes('all', this)" data-i18n="cat_all">All Schemes</button>
+                            <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold scheme-cat" onclick="filterSchemes('income', this)" data-i18n="cat_income">Income Support</button>
+                            <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold scheme-cat" onclick="filterSchemes('insurance', this)" data-i18n="cat_insurance">Crop Insurance</button>
+                            <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold scheme-cat" onclick="filterSchemes('soil', this)" data-i18n="cat_soil">Soil & Organic</button>
+                            <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold scheme-cat" onclick="filterSchemes('credit', this)" data-i18n="cat_credit">Loans / KCC</button>
+                            <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold scheme-cat" onclick="filterSchemes('energy', this)" data-i18n="cat_energy">Solar Pumps</button>
+                            <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold scheme-cat" onclick="filterSchemes('irrigation', this)" data-i18n="cat_irrigation">Irrigation</button>
+                            <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold scheme-cat" onclick="filterSchemes('market', this)" data-i18n="cat_market">Market</button>
+                            <button class="btn btn-sm btn-outline-success rounded-pill px-3 fw-bold scheme-cat" onclick="filterSchemes('machinery', this)" data-i18n="cat_machinery">Machinery</button>
+                        </div>
+
+                        <div class="row g-4" id="schemesGrid"></div>
+                    </div>
+                </section>
+            </main>
+
+            <footer class="footer-glass mt-4 py-3">
+                <div class="container-fluid px-4">
+                    <p class="mb-0" data-i18n="footer_text">
+                        PlantGuard AI &copy; 2026. Smart Soil, Crop Health & Farmer Connect Platform.
+                    </p>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Post Listing Modal (Farmer–Vendor Connect) -->
+    <div class="modal fade" id="postMarketModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" data-i18n="modal_post_title">Post to Farmer–Vendor Connect</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form onsubmit="submitMarketListing(event)">
+                    <div class="modal-body">
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold" data-i18n="lbl_role">I am a:</label>
+                            <select class="form-select" id="mktRole" required>
+                                <option value="farmer" data-i18n="opt_farmer">Farmer (I have crops to sell)</option>
+                                <option value="vendor" data-i18n="opt_vendor">Vendor / Buyer (I have crop requirements)</option>
+                            </select>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold" data-i18n="lbl_name">Your Name / Business Name</label>
+                                <input type="text" class="form-control" id="mktPartyName" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold" data-i18n="lbl_crop">Crop Name</label>
+                                <input type="text" class="form-control" id="mktCropName" placeholder="Cotton / Tomato / Wheat" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold" data-i18n="lbl_qty">Quantity</label>
+                                <input type="text" class="form-control" id="mktQty" placeholder="25 Quintals" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold" data-i18n="lbl_price">Price</label>
+                                <input type="text" class="form-control" id="mktPrice" placeholder="₹2,500 / Quintal" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold" data-i18n="lbl_location">Location</label>
+                                <input type="text" class="form-control" id="mktLocation" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold" data-i18n="lbl_phone">Phone / WhatsApp</label>
+                                <input type="text" class="form-control" id="mktPhone" required>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <label class="form-label small fw-bold" data-i18n="lbl_quality">Quality / Delivery Terms</label>
+                            <input type="text" class="form-control" id="mktQuality">
+                        </div>
+                        <div class="mt-2">
+                            <label class="form-label small fw-bold" data-i18n="lbl_notes">Additional Details</label>
+                            <textarea class="form-control" id="mktNotes" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-0 pt-0">
+                        <button type="submit" class="btn-primary-emerald py-2 px-4 w-100 justify-content-center" data-i18n="btn_submit_listing">Publish Listing</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating AI Voice & Speech-to-Speech Chatbot -->
+    <button class="voice-chat-fab" onclick="toggleChatDrawer()" id="chatFabBtn">
+        <i class="fas fa-microphone-lines fs-5"></i>
+        <span data-i18n="btn_talk_ai">Voice AI</span>
+    </button>
+
+    <div class="voice-chat-drawer" id="voiceChatDrawer">
+        <div class="chat-drawer-header">
+            <div>
+                <div class="fw-bold"><i class="fas fa-robot me-2"></i><span data-i18n="chat_title">Krishi AI Voice Assistant</span></div>
+                <div style="font-size:0.74rem; opacity:0.85;" data-i18n="chat_subtitle">Speech-to-Speech • Hindi & English</div>
+            </div>
+            <button class="btn btn-sm text-white" onclick="toggleChatDrawer()"><i class="fas fa-xmark fs-5"></i></button>
+        </div>
+
+        <!-- Speech-to-Speech & TTS Control Bar -->
+        <div class="sts-control-bar">
+            <button class="sts-main-btn" id="stsToggleBtn" onclick="toggleSpeechToSpeech()">
+                <i class="fas fa-headset"></i>
+                <span id="stsBtnLabel" data-i18n="sts_start">Start Speech-to-Speech</span>
+            </button>
+            <div class="form-check form-switch m-0">
+                <input class="form-check-input" type="checkbox" id="autoSpeakToggle" checked>
+                <label class="form-check-label small fw-bold text-dark" for="autoSpeakToggle" data-i18n="auto_tts_lbl">Auto Speak</label>
+            </div>
+        </div>
+
+        <div class="sts-wave-banner" id="stsWaveBanner">
+            <span><i class="fas fa-wave-square me-2"></i><span id="stsStateText">Listening...</span></span>
+            <button class="btn btn-xs btn-outline-light py-0 px-2" style="font-size:0.72rem;" onclick="stopSpeechToSpeech()" data-i18n="btn_stop_cam">Stop</button>
+        </div>
+
+        <div class="chat-messages-box" id="chatMessagesBox"></div>
+
+        <div class="chat-suggestions" id="chatSuggestionsBar"></div>
+
+        <div class="chat-input-bar">
+            <button class="chat-mic-btn" id="sttMicBtn" onclick="toggleSingleVoiceInput()" title="Speech-to-Text Mic">
+                <i class="fas fa-microphone"></i>
+            </button>
+            <input type="text" id="chatTextInput" class="form-control form-control-sm rounded-pill" data-i18n-ph="chat_input_ph" placeholder="Ask about soil, crops, schemes, weather..." onkeydown="if(event.key==='Enter') sendChatMessage()">
+            <button class="btn btn-sm btn-success rounded-circle" style="width:36px;height:36px;" onclick="sendChatMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

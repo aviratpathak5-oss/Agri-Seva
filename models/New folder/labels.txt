@@ -1,0 +1,10 @@
+0 Cotton Healthy
+1 Cotton Bacterial Blight
+2 Cotton Curl Virus
+3 Herbicide Growth Damage
+4 Cotton Hopper Jassids
+5 Cotton Reddening
+6 Cotton Variegation
+7 Tomato Healthy
+8 Tomato Septoria Spot
+9 Tomato Verticulium Wilt

@@ -1,0 +1,11 @@
+flask>=3.0.0
+requests>=2.31.0
+pillow>=10.0.0
+numpy>=1.26.0
+gTTS>=2.5.0
+# Optional for Keras (.h5) model inference:
+# tensorflow>=2.16.0
+# tf-keras>=2.16.0
+# Optional for Raspberry Pi / USB server camera or TFLite runtime:
+# opencv-python-headless>=4.9.0
+# tflite-runtime

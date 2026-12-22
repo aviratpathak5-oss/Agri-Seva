@@ -1,0 +1,6 @@
+0 Cotton Healthy
+1 Cotton Reddening
+2 Cotton Variegation
+3 Tomato Healthy
+4 Tomato Septoria Spot
+5 Tomato Verticulium Wilt
